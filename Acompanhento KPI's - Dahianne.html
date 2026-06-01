@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Positivação — DAHIANNE</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f5f5; color: #111; min-height: 100vh; padding-bottom: 60px; }
+
+  .header { background: #fff; border-bottom: 3px solid #111; padding: 12px 16px; position: sticky; top: 0; z-index: 100; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .header h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.5px; }
+  .header h1 span { color: #e63946; }
+  .mes-badge { font-size: 11px; font-weight: 700; background: #f0f0f0; padding: 3px 8px; border-radius: 10px; color: #555; }
+  .progress-wrap { display: flex; align-items: center; gap: 8px; }
+  .progress-bar-bg { flex: 1; height: 7px; background: #e0e0e0; border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: #2d6a2d; border-radius: 4px; transition: width 0.4s ease; width: 0%; }
+  .progress-label { font-size: 12px; font-weight: 700; color: #2d6a2d; min-width: 72px; text-align: right; }
+
+  .search-wrap { padding: 8px 16px; background: #fff; border-bottom: 1px solid #ddd; position: sticky; top: 74px; z-index: 99; }
+  .search-wrap input { width: 100%; padding: 9px 13px; border: 2px solid #ddd; border-radius: 8px; font-size: 15px; outline: none; background: #fafafa; }
+  .search-wrap input:focus { border-color: #111; background: #fff; }
+
+  .filter-tabs { display: flex; gap: 6px; padding: 8px 16px; background: #fff; border-bottom: 1px solid #ddd; overflow-x: auto; position: sticky; top: 122px; z-index: 98; scrollbar-width: none; }
+  .filter-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn { padding: 5px 12px; border: 2px solid #ddd; border-radius: 20px; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; color: #555; transition: all 0.15s; }
+  .tab-btn.active { background: #111; border-color: #111; color: #fff; }
+  .tab-btn.green { background: #e8f5e9; border-color: #2d6a2d; color: #2d6a2d; }
+
+  .list { padding: 10px 12px; }
+
+  .client-card { background: #fff; border: 2px solid #e0e0e0; border-radius: 10px; margin-bottom: 8px; overflow: hidden; transition: border-color 0.2s; }
+  .client-card.all-done { border-color: #2d6a2d; background: #f9fff9; }
+  .client-card.partial { border-color: #f4a261; }
+
+  .client-header { display: flex; align-items: center; padding: 10px 12px; cursor: pointer; gap: 10px; -webkit-tap-highlight-color: transparent; }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #ddd; flex-shrink: 0; }
+  .client-card.all-done .status-dot { background: #2d6a2d; }
+  .client-card.partial .status-dot { background: #f4a261; }
+  .client-info { flex: 1; min-width: 0; }
+  .client-nome { font-size: 13px; font-weight: 700; line-height: 1.3; word-break: break-word; }
+  .client-sub { font-size: 11px; color: #888; margin-top: 2px; }
+  .client-count { font-size: 12px; font-weight: 800; color: #aaa; flex-shrink: 0; }
+  .client-card.all-done .client-count { color: #2d6a2d; }
+  .client-card.partial .client-count { color: #f4a261; }
+  .chevron { font-size: 10px; color: #bbb; flex-shrink: 0; transition: transform 0.2s; }
+  .client-card.open .chevron { transform: rotate(180deg); }
+
+  .items-panel { display: none; padding: 0 12px 12px; border-top: 1px solid #f0f0f0; }
+  .client-card.open .items-panel { display: block; }
+
+  .cat-label { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #aaa; text-transform: uppercase; margin: 10px 0 5px; }
+  .items-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .items-grid.wide { grid-template-columns: 1fr 1fr; }
+
+  .item-btn { display: flex; align-items: center; gap: 7px; padding: 9px 10px; border: 2px solid #e0e0e0; border-radius: 8px; background: #fff; cursor: pointer; font-size: 12px; font-weight: 600; color: #333; transition: all 0.15s; text-align: left; width: 100%; -webkit-tap-highlight-color: transparent; }
+  .item-btn.checked { background: #e8f5e9; border-color: #2d6a2d; color: #2d6a2d; }
+  .item-cb { width: 17px; height: 17px; border: 2px solid #ccc; border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; background: #fff; }
+  .item-btn.checked .item-cb { background: #2d6a2d; border-color: #2d6a2d; color: #fff; }
+
+  .sync-bar { position: fixed; bottom: 0; left: 0; right: 0; padding: 9px 16px; background: #fff; border-top: 1px solid #ddd; display: flex; align-items: center; justify-content: space-between; z-index: 200; font-size: 12px; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #aaa; display: inline-block; margin-right: 5px; }
+  .sync-dot.ok { background: #2d6a2d; }
+  .sync-dot.syncing { background: #f4a261; animation: pulse 1s infinite; }
+  .sync-dot.error { background: #e63946; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+  .sync-text { color: #555; }
+  .pending-badge { background: #e63946; color: #fff; border-radius: 10px; padding: 2px 7px; font-weight: 700; font-size: 11px; }
+  .pending-badge.hidden { display: none; }
+  .empty { text-align: center; padding: 40px 20px; color: #aaa; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>Positivação <span>DAHIANNE</span></h1>
+    <span class="mes-badge" id="mesBadge"></span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 127</div>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <input type="search" id="searchInput" placeholder="🔍 Buscar cliente, bairro ou código..." oninput="renderList()">
+</div>
+
+<div class="filter-tabs">
+  <button class="tab-btn active" onclick="setFilter('todos',this)">Todos</button>
+  <button class="tab-btn" onclick="setFilter('pendentes',this)">Pendentes</button>
+  <button class="tab-btn green" onclick="setFilter('concluidos',this)">Concluídos</button>
+</div>
+
+<div class="list" id="clientList"></div>
+
+<div class="sync-bar">
+  <div><span class="sync-dot" id="syncDot"></span><span class="sync-text" id="syncText">Pronto</span></div>
+  <span class="pending-badge hidden" id="pendingBadge"></span>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfVYCcZuNah3avZXT6wuKYzo-stoV1Yg2wGcSfdsvznjtsHVhv1prjg7wwmPy1boDT/exec";
+const VENDEDOR = "DAHIANNE";
+
+const CATEGORIAS = [
+  { label: "CATEGORIAS", keys: ["guloseimas","chocolates","biscoitos"], names: ["Guloseimas","Chocolates","Biscoitos"] },
+  { label: "PRODUTOS", keys: ["bonobon","block","biscuit","butterToffees","tortuguita"], names: ["Bonobom","Block","Biscuit","Butter Toffees","Tortuguita"] }
+];
+const ALL_KEYS = ["guloseimas","chocolates","biscoitos","bonobon","block","biscuit","butterToffees","tortuguita"];
+const CLIENTS = [{"codigo": "24025", "razao": "52607925 ANDRE LUIS VAZ", "endereco": "Avenida, EDNE RONTANI BASSETE - 1985", "bairro": "AGUA BRANCA", "cidade": "PIRACICABA"}, {"codigo": "8811", "razao": "GRAZIELA DA SILVA MOLINA 30778923835", "endereco": "Rua, JOAO TEDESCO - 1042", "bairro": "AGUA BRANCA", "cidade": "PIRACICABA"}, {"codigo": "25221", "razao": "LEANDRO CESAR DE OLIVEIRA", "endereco": "Rua, ALBERTO SOARES JUNIOR - 547", "bairro": "AGUA BRANCA", "cidade": "PIRACICABA"}, {"codigo": "24852", "razao": "MERCEARIA E DEPOSITO AGUA BRANCA", "endereco": "Rua, PROF MARIA ISABEL TEIXEIRA MENDES - 105", "bairro": "AGUA BRANCA", "cidade": "PIRACICABA"}, {"codigo": "24264", "razao": "PAULO CICERO DA SILVA HORTIFRUTIGRANJEIROS", "endereco": "Rua, LEOGILDO SALVAGNI - 682", "bairro": "AGUA BRANCA", "cidade": "PIRACICABA"}, {"codigo": "10119", "razao": "SUPERMERCADO SOLASTES LTDA", "endereco": "Rua, ANTONIO PAULINO - 130", "bairro": "AGUA BRANCA", "cidade": "PIRACICABA"}, {"codigo": "25285", "razao": "SUPERMERCADO SP LTDA", "endereco": "Avenida, EDNE RONTANI BASSETE - 1985", "bairro": "AGUA BRANCA", "cidade": "PIRACICABA"}, {"codigo": "22120", "razao": "TUDAO BEER DEPOSITO DE BEBIDAS LTDA", "endereco": "Avenida, EDNE RONTANI BASSETE - 1577", "bairro": "AGUA BRANCA", "cidade": "PIRACICABA"}, {"codigo": "3975", "razao": "IRMAOS GRANADIER LTDA EPP", "endereco": "Rua, CRISTIANO CLEOPATH - 1532", "bairro": "ALEMAES", "cidade": "PIRACICABA"}, {"codigo": "14109", "razao": "POSTO AGRONOMIA DE PIRACICABA LTDA", "endereco": "Avenida, INDEPENDENCIA - 3898", "bairro": "ALEMAES", "cidade": "PIRACICABA"}, {"codigo": "3476", "razao": "RAQUEL SASSAKI JORGE ME", "endereco": "Rua, SALDANHA MARINHO - 2092", "bairro": "ALEMAES", "cidade": "PIRACICABA"}, {"codigo": "2320", "razao": "COMERCIAL C J R OMETTO LTDA", "endereco": "Avenida, PIRACICAMIRIM - 2372", "bairro": "ALTO", "cidade": "PIRACICABA"}, {"codigo": "7627", "razao": "IRMANDADE DA SANTA CASA DE MISERICORDIA DE PIRACIC", "endereco": "Avenida, INDEPENDENCIA - 953", "bairro": "ALTO", "cidade": "PIRACICABA"}, {"codigo": "25181", "razao": "L M F COMERCIO DIGITAL LTDA", "endereco": "Estrada, FRANCISCO FILLET - 500", "bairro": "CAMPESTRE", "cidade": "PIRACICABA"}, {"codigo": "21680", "razao": "MARIA DAS DORES VIANA 30122738837", "endereco": "Rua,  TATUI JARDIM BELVEDERE - 484", "bairro": "CAMPESTRE", "cidade": "PIRACICABA"}, {"codigo": "21862", "razao": "NELSON LOPES DA SILVA 36779382876", "endereco": "Rua, PRISCILLA MASTRANDEA JANES M NOVAS - 85", "bairro": "CAMPESTRE", "cidade": "PIRACICABA"}, {"codigo": "22081", "razao": "PADARIA AVARE CAMPESTRE LTDA", "endereco": "Avenida, LARANJAL PAULISTA - 3000", "bairro": "CAMPESTRE", "cidade": "PIRACICABA"}, {"codigo": "2321", "razao": "ANGLIZEI MONTEIRO DOS SANTOS ME", "endereco": "Alameda, JOAO BATISTA CAMARGO MENDES - 82", "bairro": "CECAP", "cidade": "PIRACICABA"}, {"codigo": "24496", "razao": "AUTO POSTO 13 DE MAIO DE PIRACICABA LTDA", "endereco": "Rua, TIRADENTES - 669", "bairro": "CENTRO", "cidade": "PIRACICABA"}, {"codigo": "20180", "razao": "B C PELOSO CHURRASCARIA LTDA", "endereco": "Rua, LUIZ DE QUEIROZ - SN", "bairro": "CENTRO (TUPI)", "cidade": "PIRACICABA"}, {"codigo": "9026", "razao": "EMPORIO TUPI LTDA", "endereco": "Rua, 16 DE JULHO - 68", "bairro": "CENTRO(TUPI)", "cidade": "PIRACICABA"}, {"codigo": "24735", "razao": "BRUNA RENATA MELO BORGES", "endereco": "Rua, DOS PAVOES - 383", "bairro": "CHAPADAO", "cidade": "PIRACICABA"}, {"codigo": "25198", "razao": "GABRIEL DADARIO DA SILVA", "endereco": "Avenida, DOS CARDEAIS - 409", "bairro": "CHAPADAO", "cidade": "PIRACICABA"}, {"codigo": "21365", "razao": "EMPORIO ROSFRIOS LTDA", "endereco": "Rua, CAPITAO JOSE PINTO SIQUEIRA - 1701", "bairro": "DIST IND UNILESTE", "cidade": "PIRACICABA"}, {"codigo": "2600", "razao": "FRANCISCO CARLOS TULHO", "endereco": "Avenida, DOIS CORREGOS - 3574", "bairro": "DOIS CORREGOS", "cidade": "PIRACICABA"}, {"codigo": "24696", "razao": "PAULO SERGIO DE SOUZA 27138752857", "endereco": "Avenida, DOIS CORREGOS - 2270", "bairro": "DOIS CORREGOS", "cidade": "PIRACICABA"}, {"codigo": "24845", "razao": "56687538 JOAO NITO NEVES DA SILVA", "endereco": "Avenida, COMENDADOR LUCIANO GUIDOTTI - 420", "bairro": "HIGIENOPOLIS", "cidade": "PIRACICABA"}, {"codigo": "24306", "razao": "DEBORA ZEM PAROLINA", "endereco": "Avenida, COMENDADOR LUCIANO GUIDOTTI - 362", "bairro": "HIGIENOPOLIS", "cidade": "PIRACICABA"}, {"codigo": "25121", "razao": "GUSTAVO VENTURINI", "endereco": "Rua, BAHIA - 172", "bairro": "HIGIENOPOLIS", "cidade": "PIRACICABA"}, {"codigo": "7660", "razao": "NASTARO E NASTARO LTDA", "endereco": "Avenida, COMENDADOR LUCIANO GUIDOTTI - 571", "bairro": "HIGIENOPOLIS", "cidade": "PIRACICABA"}, {"codigo": "21336", "razao": "MARCIO ROGERIO LOPES DE ARAUJO", "endereco": "Avenida, DOM ANIGER FRANCISO MARIA MELILO - 30", "bairro": "IPANEMA", "cidade": "PIRACICABA"}, {"codigo": "25348", "razao": "JUAN PISSARRO MENDES", "endereco": "Rua, OSVALDO BENEDETTI - 35", "bairro": "JARDIM ABAETE", "cidade": "PIRACICABA"}, {"codigo": "24709", "razao": "ANDRE LUCINEI BANDEIRA", "endereco": "Rua, DR ADOLFO AUGUSTO N DE VASCONCELOS - 623", "bairro": "JARDIM BARTIRA (TUPI)", "cidade": "PIRACICABA"}, {"codigo": "25022", "razao": "SUPERMERCADO MANINHO LTDA", "endereco": "Rua, AMADOR DE CAMPOS PACHECO - 120", "bairro": "JARDIM BARTIRA (TUPI)", "cidade": "PIRACICABA"}, {"codigo": "20025", "razao": "AUTO POSTO PHOENIX DE PIRACICABA LTDA", "endereco": "Estrada,  ANTONIO ABDALLA - 3003", "bairro": "JARDIM CALIFORNIA", "cidade": "PIRACICABA"}, {"codigo": "8962", "razao": "K L H SUPERMERCADO LTDA", "endereco": "Rua, DR ANTONIO AUGUSTO B PENTEADO - 363", "bairro": "JARDIM ELITE", "cidade": "PIRACICABA"}, {"codigo": "7626", "razao": "PADARIA E CONFEITARIA RIVANA DELICATESSEN LTDA ME", "endereco": "Avenida, INDEPENDENCIA - 1281", "bairro": "JARDIM ELITE", "cidade": "PIRACICABA"}, {"codigo": "2259", "razao": "ALMIR ROGERIO COELHO ME", "endereco": "Rua, PRESIDENTE WASHINGTON LUIZ - 309", "bairro": "JARDIM GLORIA", "cidade": "PIRACICABA"}, {"codigo": "1786", "razao": "APARECIDA CLEUSA GIMENES PATREZE ME", "endereco": "Rua, PRESIDENTE VENCESLAU BRAZ - 282", "bairro": "JARDIM GLORIA", "cidade": "PIRACICABA"}, {"codigo": "13828", "razao": "EDER PEREIRA", "endereco": "Rua, PRESIDENTE WASHINGTON LUIZ - 463", "bairro": "JARDIM GLORIA", "cidade": "PIRACICABA"}, {"codigo": "2838", "razao": "MERCADINHO VGM LTDA", "endereco": "Rua, CARLOS RAYA - 30", "bairro": "JARDIM GLORIA", "cidade": "PIRACICABA"}, {"codigo": "21631", "razao": "MERCEARIA PARK VILLE LTDA", "endereco": "Rua, PRESIDENTE WENCESLAU BRAZ - 996", "bairro": "JARDIM GLORIA", "cidade": "PIRACICABA"}, {"codigo": "2267", "razao": "OLIVEIRA E RODRIGUES PIRACICABA LTDA", "endereco": "Rua, HERMES DA FONSECA - 96", "bairro": "JARDIM GLORIA", "cidade": "PIRACICABA"}, {"codigo": "24490", "razao": "PADARIA E CONFEITARIA 3R LTDA", "endereco": "Rua, PRESIDENTE WENCESLAU BRAZ - 370", "bairro": "JARDIM GLORIA", "cidade": "PIRACICABA"}, {"codigo": "24724", "razao": "TUDAO BEER 2 DEPOSITO DE BEBIDAS LTDA", "endereco": "Avenida, RAPOSO TAVARES - 1113", "bairro": "JARDIM GLORIA", "cidade": "PIRACICABA"}, {"codigo": "20807", "razao": "MURILO PADARIA E CONFEITARIA LTDA", "endereco": "Rua, DOUTOR GODOFREDO BULHOES - 310", "bairro": "JARDIM IBIRAPUERA", "cidade": "PIRACICABA"}, {"codigo": "21734", "razao": "MANOEL ANDRIOTA 26949803842", "endereco": "Rua,  GARCA - 332", "bairro": "JARDIM ITAPUA", "cidade": "PIRACICABA"}, {"codigo": "14050", "razao": "IVANA ROCHA MORALLES 28210055801", "endereco": "Rua,  ELVIRA BOYES - 312", "bairro": "JARDIM NOIVA DA COLINA", "cidade": "PIRACICABA"}, {"codigo": "25293", "razao": "EMPORIO DE CARNES MAZZI LTDA", "endereco": "Rua, PASCHOAL MIGUEL GATTI - 170", "bairro": "JARDIM NOVA IGUACU", "cidade": "PIRACICABA"}, {"codigo": "8731", "razao": "FERNANDO DOS SANTOS MAZZI", "endereco": "Rua, FELISBERTO PINTO MONTEIRO - 195", "bairro": "JARDIM NOVA IGUACU", "cidade": "PIRACICABA"}, {"codigo": "24868", "razao": "ALEXANDRE LUIS DE ALMEIDA", "endereco": "Rua, PASCHOAL BARSOTTINI - 385", "bairro": "JARDIM ORIENTE", "cidade": "PIRACICABA"}, {"codigo": "24861", "razao": "NELIO ALMEIDA DOS SANTOS", "endereco": "Rua, ALGEMIRO COELHO RAMOS - 84", "bairro": "JARDIM ORIENTE", "cidade": "PIRACICABA"}, {"codigo": "25361", "razao": "PIPAGAIO PAPELARIA E PIPAS LTDA", "endereco": "Avenida, ANTONIA PAZINATO STURION - 168", "bairro": "JARDIM PETROPOLIS", "cidade": "PIRACICABA"}, {"codigo": "9399", "razao": "JOCIL FERNANDES DOS SANTOS 04401156803", "endereco": "Rua,  CLARA NUNES - 471", "bairro": "JD ALVORADA", "cidade": "PIRACICABA"}, {"codigo": "2805", "razao": "JOSE ASSIS DE TOLEDO ME", "endereco": "Rua, CLARA NUNES - 160", "bairro": "JD ALVORADA", "cidade": "PIRACICABA"}, {"codigo": "2550", "razao": "PIZZOL E PIZZOL LTDA", "endereco": "Rua, JOAO DA CUNHA RAPOSO - 330", "bairro": "JD ASTURIAS I", "cidade": "PIRACICABA"}, {"codigo": "24981", "razao": "58045797 DIOGO JUAREZ DE MORAES BACCHIM", "endereco": "Rua, ANTONIO DE MOURA NABARROS - 92", "bairro": "JD BARTIRA (TUPI)", "cidade": "PIRACICABA"}, {"codigo": "25182", "razao": "AUTO POSTO 3S BELA VISTA NOVA ODESSA LTDA", "endereco": "Avenida, DOUTOR EDDY DE FREITAS CRISSIUMA - 200", "bairro": "JD BELA VISTA", "cidade": "NOVA ODESSA"}, {"codigo": "7000", "razao": "FERNANDES E PRIMOS LTDA", "endereco": "Rua, GARCIA R BUENO - 393", "bairro": "JD BRASILIA", "cidade": "PIRACICABA"}, {"codigo": "10026", "razao": "EMPORIUM 3 PIRACICABA COMERCIO DE FRIOS E BEBIDAS", "endereco": "Rua, JOSE VICENTE PEDREIRA - 1570", "bairro": "JD CAXAMBU", "cidade": "PIRACICABA"}, {"codigo": "25342", "razao": "SONIA MARIA DE MOURA ANDRIOTA", "endereco": "Rua, PRESIDENTE WENCESLAU BRAS - 996", "bairro": "JD GLORIA", "cidade": "PIRACICABA"}, {"codigo": "2837", "razao": "MARCIA CRISTINA CARLOS PADARIA ME", "endereco": "Rua, CAFELANDIA - 291", "bairro": "JD ITAPUA", "cidade": "PIRACICABA"}, {"codigo": "7482", "razao": "CLAUDINEI HELLMEISTER EPP", "endereco": "Rua, JOSE RIOLANDO THEODORO - 429", "bairro": "JD NOIVA DA COLINA", "cidade": "PIRACICABA"}, {"codigo": "9428", "razao": "DANILO AUGUSTO GOIA", "endereco": "Rua, SENADOR SARAIVA - 612", "bairro": "JD SAO PAULO", "cidade": "PIRACICABA"}, {"codigo": "9045", "razao": "SIDINEY SOUSA DA SILVA PADARIA", "endereco": "Rua, ANGELO FRIAS - 80", "bairro": "JD SERRA VERDE", "cidade": "PIRACICABA"}, {"codigo": "8288", "razao": "PANIFICADORA E CONF SOL NASCENTE DE PIRACICABA LTD", "endereco": "Rua, DUMONT - 123", "bairro": "JD SOL NASC", "cidade": "PIRACICABA"}, {"codigo": "9429", "razao": "ONOFRE DOS ANJOS VIEIRA", "endereco": "Rua, ALBERTO RAMOS - 520", "bairro": "JD TATUAPE 1", "cidade": "PIRACICABA"}, {"codigo": "25183", "razao": "ESTACAO PHOENIX RESTAURANTE E LANCHONETE LTDA", "endereco": "Avenida, DEPUTADO FEDERAL BRAZ DE ASSIS NOG - 767", "bairro": "JD VISTA LINDA", "cidade": "BOTUCATU"}, {"codigo": "21627", "razao": "MARCOS ANTONIO ANGELELI LTDA", "endereco": "Rua, PROFESSOR FELINTO DE BRITO - 281", "bairro": "MATAO", "cidade": "PIRACICABA"}, {"codigo": "21110", "razao": "REGIANE DE LIMA", "endereco": "Rua, ANGELO FRANCISCATO - 305", "bairro": "MONTE FELIZ", "cidade": "PIRACICABA"}, {"codigo": "20156", "razao": "ALAECE MOREIRA DE ABREU 66377773668", "endereco": "Rua, JOSE ASSAD HELAL (JARDIM MONTE LIB - 399", "bairro": "MONTE LIBANO", "cidade": "PIRACICABA"}, {"codigo": "7517", "razao": "CRISTINA APARECIDA CAMPEAO PELAES", "endereco": "Rua, JOSE ASSAD HELAL - 479", "bairro": "MONTE LIBANO", "cidade": "PIRACICABA"}, {"codigo": "5297", "razao": "EDILAINE NUNES PINAS", "endereco": "Rua, VITORIA REGIA - 220", "bairro": "MONTE LIBANO", "cidade": "PIRACICABA"}, {"codigo": "21703", "razao": "GERALDO MAGELA PINHEIRO", "endereco": "Avenida, THALES DE ANDRADE - 1571", "bairro": "MONTE LIBANO", "cidade": "PIRACICABA"}, {"codigo": "21559", "razao": "LUCIANA CONCEICAO DA SILVA 34825359817", "endereco": "Rua, AMADOR BUENO (JD SAO PAULO) - 369", "bairro": "MONTE LIBANO", "cidade": "PIRACICABA"}, {"codigo": "20511", "razao": "LUCIENE CANDIDA DOS SANTOS LOPES 31054582807", "endereco": "Rua, CACAPAVA (JARDIM MONTE LIBANO) - 340", "bairro": "MONTE LIBANO", "cidade": "PIRACICABA"}, {"codigo": "21650", "razao": "MARIA ZELIA PEREIRA SOARES", "endereco": "Rua, JOAO GIMENEZ - 467", "bairro": "MONTE LIBANO", "cidade": "PIRACICABA"}, {"codigo": "19920", "razao": "CHRISTIANE MATAVELLI GATTO 26338202809", "endereco": "Rua, LAZARO GOMES DA CRUZ - 72", "bairro": "MORUMBI", "cidade": "PIRACICABA"}, {"codigo": "25383", "razao": "EMPORIO PADOVANI LTDA", "endereco": "Avenida, DOUTOR CASSIO PASCHOAL PADOVANI - 1160", "bairro": "MORUMBI", "cidade": "PIRACICABA"}, {"codigo": "8941", "razao": "MORUMBI CONVENIENCIA EIRELI", "endereco": "Avenida, DOUTOR CASSIO PASCHOAL PADOVANI - 1410", "bairro": "MORUMBI", "cidade": "PIRACICABA"}, {"codigo": "25413", "razao": "PIZZINATO DEPOSITO DE AGUA E BEBIDAS LTDA", "endereco": "Avenida, ANTONIA PIZZINATO STURION - 174", "bairro": "MORUMBI", "cidade": "PIRACICABA"}, {"codigo": "25269", "razao": "50886873 GUSTAVO HENRIQUE NAZATO", "endereco": "Rua, MACHADO DE ASSIS - 570", "bairro": "NOVA AMERICA", "cidade": "PIRACICABA"}, {"codigo": "8719", "razao": "EMPORIO DE FRIOS ELITE LTDA", "endereco": "Rua, LUIZ RAZERA - 927", "bairro": "NOVA AMERICA", "cidade": "PIRACICABA"}, {"codigo": "3477", "razao": "EMPORIO NOVA AMERICA DE PIRACICABA LTDA", "endereco": "Rua, MACHADO DE ASSIS - 514", "bairro": "NOVA AMERICA", "cidade": "PIRACICABA"}, {"codigo": "8906", "razao": "IRANI APARECIDA TORREZAN DE MATOS 25756824871", "endereco": "Rua, DULCINIA FARAH NECHAR - 18", "bairro": "NOVA POMPEIA", "cidade": "PIRACICABA"}, {"codigo": "8827", "razao": "NASTARO E EGEA PADARIA LTDA", "endereco": "Avenida, POMPEIA - 1172", "bairro": "NOVA POMPEIA", "cidade": "PIRACICABA"}, {"codigo": "25023", "razao": "SUPERMERCADO MANINHO LTDA", "endereco": "Rua, CORDEIROPOLIS - 324", "bairro": "PARQUE PEORIA (TUPI)", "cidade": "PIRACICABA"}, {"codigo": "24555", "razao": "BAR DA JAPA PIRACICABA LTDA", "endereco": "Avenida, ORLANDIA - 131", "bairro": "PARQUE TAQUARAL", "cidade": "PIRACICABA"}, {"codigo": "6990", "razao": "A CAROLINE MOSCA LOJA DE VARIEDADES", "endereco": "Avenida, RAPOSO TAVARES - 433", "bairro": "PAULICEIA", "cidade": "PIRACICABA"}, {"codigo": "20440", "razao": "ANDRESSA CRISTINA AVERSA 31859589855", "endereco": "Rua, INGA - 1697", "bairro": "PAULICEIA", "cidade": "PIRACICABA"}, {"codigo": "7859", "razao": "LANCHONETE PONTO DA ESFIHA PIRACICABA EIRELI", "endereco": "Avenida, RAPOSO TAVARES - 445", "bairro": "PAULICEIA", "cidade": "PIRACICABA"}, {"codigo": "10226", "razao": "PADARIA TRINTA E UM DE MARCO LTDA", "endereco": "Travessa, DONA ILIDIA BACCHI - 614", "bairro": "PAULICEIA", "cidade": "PIRACICABA"}, {"codigo": "7976", "razao": "FERNANDO BARBOSA AZEVEDO", "endereco": "Avenida, RIO DAS PEDRAS - 2099", "bairro": "PIRACICAMIRIM", "cidade": "PIRACICABA"}, {"codigo": "7473", "razao": "LA BAGUETE PAES E DOCES DE PIRACICABA LTDA ME", "endereco": "Avenida, PIRACICAMIRIM - 2646", "bairro": "PIRACICAMIRIM", "cidade": "PIRACICABA"}, {"codigo": "25346", "razao": "LUCAS VICTOR OLIVEIRA LTDA", "endereco": "Avenida, DOIS CORREGOS - 1416", "bairro": "PIRACICAMIRIM", "cidade": "PIRACICABA"}, {"codigo": "8011", "razao": "PAES E DOCES PETROPOLIS DE PIRACICABA EIRELI", "endereco": "Avenida, DOIS CORREGOS - 858", "bairro": "PIRACICAMIRIM", "cidade": "PIRACICABA"}, {"codigo": "7677", "razao": "PANETERIA SOL NASCENTE LTDA", "endereco": "Avenida,  RIO DAS PEDRAS - 2644", "bairro": "PIRACICAMIRIM", "cidade": "PIRACICABA"}, {"codigo": "11433", "razao": "PANIFICADORA E CONFEITARIA IDEAL LTDA", "endereco": "Avenida, DOIS CORREGOS - 575", "bairro": "PIRACICAMIRIM", "cidade": "PIRACICABA"}, {"codigo": "3351", "razao": "POSTO PIRACENA LTDA", "endereco": "Avenida, RIO DAS PEDRAS  54/66 - 54", "bairro": "PIRACICAMIRIM", "cidade": "PIRACICABA"}, {"codigo": "3880", "razao": "VAREJAO E MERCEARIA DOIS IRMAOS LTDA", "endereco": "Avenida, RIO DAS PEDRAS - 2040", "bairro": "PIRACICAMIRIM", "cidade": "PIRACICABA"}, {"codigo": "24976", "razao": "SETTEN - COMERCIO DE COMBUSTIVEIS E DERIVADOS LTDA", "endereco": "Avenida, RIO DAS PEDRAS - 2399", "bairro": "POMPEIA", "cidade": "PIRACICABA"}, {"codigo": "21763", "razao": "48996051 MURILO MARTINS DE GODOY FRANCO", "endereco": "Avenida,  JOAQUIM PEROSI (TERRA RICA) - 301", "bairro": "POMPEIA", "cidade": "PIRACICABA"}, {"codigo": "8153", "razao": "304 MANIA CAFE CONVENIENCIA LTDA", "endereco": "Rua, CORDEIROPOLIS - 30", "bairro": "PQ PEORIA", "cidade": "PIRACICABA"}, {"codigo": "8697", "razao": "SANDRO CALIARI", "endereco": "Rua, CORDEIROPOLIS - 50", "bairro": "PQ PEORIA", "cidade": "PIRACICABA"}, {"codigo": "12584", "razao": "J R FILHO UTILIDADES", "endereco": "Estrada, TUPI-RIO DAS PEDRAS - 307", "bairro": "SANTA ISABEL", "cidade": "PIRACICABA"}, {"codigo": "24478", "razao": "53883855 CRISTIANO ALEXANDRINO DE SOUZA", "endereco": "Rua, ALBERTO SABIN - 190", "bairro": "SANTA RITA", "cidade": "PIRACICABA"}, {"codigo": "20136", "razao": "JOCEMAR DE QUADROS AMARAL LTDA", "endereco": "Rua, ALBERTO SABIN - 37", "bairro": "SANTA RITA", "cidade": "PIRACICABA"}, {"codigo": "13945", "razao": "MATEUS HERGERT ROSA", "endereco": "Avenida, IRMA MARIA FELICISSIMA - 200", "bairro": "SANTA RITA", "cidade": "PIRACICABA"}, {"codigo": "24486", "razao": "TEREZINHA FLORA FERREIRA 00502633824", "endereco": "Avenida, ANTONIO ELIAS - 1231", "bairro": "SANTA RITA", "cidade": "PIRACICABA"}, {"codigo": "24544", "razao": "TUDAO BEER 3 DEPOSITO DE BEBIDAS LTDA", "endereco": "Rua, CORCOVADO - 1165", "bairro": "SANTA TEREZINHA", "cidade": "PIRACICABA"}, {"codigo": "7603", "razao": "LOJA CONVENIENCIA CENTENARIO LTDA", "endereco": "Avenida, CENTENARIO - 900", "bairro": "SAO DIMAS", "cidade": "PIRACICABA"}, {"codigo": "10115", "razao": "SUPERDELICIA LTDA", "endereco": "Rua, R DR PAULO PINTO - 737", "bairro": "SAO DIMAS", "cidade": "PIRACICABA"}, {"codigo": "1195", "razao": "JORGE LUIZ COSTA PIRACICABA", "endereco": "Avenida, ORLANDIA - 757", "bairro": "SAO FRANCISCO", "cidade": "PIRACICABA"}, {"codigo": "25309", "razao": "EMPORIO SAO JUDAS LTDA", "endereco": "Rua, DOUTOR JOAO SAMPAIO - 1830", "bairro": "SAO JUDAS", "cidade": "PIRACICABA"}, {"codigo": "21329", "razao": "NATALINA APARECIDA PASSARINI ANGELELI EMPORIO DE C", "endereco": "Rua, DOUTOR JOAO SAMPAIO - 1830", "bairro": "SAO JUDAS", "cidade": "PIRACICABA"}, {"codigo": "20114", "razao": "MAIARA PADOAN BLANCO", "endereco": "Avenida, LUIZ PEREIRA LEITE - 1365", "bairro": "SERRA VERDE", "cidade": "PIRACICABA"}, {"codigo": "21408", "razao": "MARINA KROLL PADOAN BLANCO", "endereco": "Avenida, LUIS PEREIRA LEITE - 1365", "bairro": "SERRA VERDE", "cidade": "PIRACICABA"}, {"codigo": "24835", "razao": "MASTER CHOPP PIZZARIA E LANCHONETE LTDA", "endereco": "Rua, ANGELO FRIAS - 479", "bairro": "SERRA VERDE", "cidade": "PIRACICABA"}, {"codigo": "3614", "razao": "REDEX EXPRESS CONVENIENCIA EIRELI", "endereco": "Avenida, PROFESSOR BENETIDO DE ANDRADE - 25", "bairro": "UNILESTE", "cidade": "PIRACICABA"}, {"codigo": "21320", "razao": "33790867 LUCIANO REINALDO MANDRO", "endereco": "Rua, DR PAULO PINTO DE 1415/1416 AO FIM - 2553", "bairro": "VILA INDEPENDENCIA", "cidade": "PIRACICABA"}, {"codigo": "7239", "razao": "COELHO E TARANTO LTDA ME", "endereco": "Rua, DOUTOR JOAO SAMPAIO - 2223", "bairro": "VILA INDEPENDENCIA", "cidade": "PIRACICABA"}, {"codigo": "12185", "razao": "EMPORIO TREES LTDA", "endereco": "Rua, DOUTOR JOAO SAMPAIO - 2093", "bairro": "VILA INDEPENDENCIA", "cidade": "PIRACICABA"}, {"codigo": "10260", "razao": "L A BANDEIRA JUNIOR E CIA LTDA", "endereco": "Rua, DO TRABALHO - 570", "bairro": "VILA INDEPENDENCIA", "cidade": "PIRACICABA"}, {"codigo": "25295", "razao": "AUTO POSTO 3S CAMBUY PIRACICABA LTDA", "endereco": "Avenida, BRASILIA - 1639", "bairro": "VILA INDUSTRIAL", "cidade": "PIRACICABA"}, {"codigo": "6999", "razao": "CLAUDIO A BOLLIS E CIA LTDA ME", "endereco": "Rua, RIO GRANDE DO NORTE - 826", "bairro": "VILA PRUDENTE", "cidade": "PIRACICABA"}, {"codigo": "7042", "razao": "COMERCIO DE PRODUTOS ALIMENTICIOS DO VOVO LTDA", "endereco": "Rua, BOM JESUS - 74", "bairro": "CIDADE ALTA", "cidade": "PIRACICABA"}, {"codigo": "21256", "razao": "JENNIFER SUELEN MACHADO 38330940870", "endereco": "Avenida, SAO PAULO - 1670", "bairro": "PAULICEIA", "cidade": "PIRACICABA"}];
+const TOTAL = CLIENTS.length;
+
+// ── MÊS ATUAL ──
+function getMesKey() {
+  const d = new Date();
+  return d.getFullYear() + '_' + String(d.getMonth()+1).padStart(2,'0');
+}
+function getMesLabel() {
+  const d = new Date();
+  return d.toLocaleString('pt-BR', {month:'long', year:'numeric'});
+}
+
+let mesKey = getMesKey();
+let storeKey = 'posit_dahianne_' + mesKey;
+let state = {};
+let filter = 'todos';
+let pendingSync = {};
+let syncTimer = null;
+
+// ── LOAD STATE ──
+function loadState() {
+  try {
+    const saved = localStorage.getItem(storeKey);
+    if (saved) state = JSON.parse(saved);
+  } catch(e) {}
+  CLIENTS.forEach(c => {
+    if (!state[c.codigo]) state[c.codigo] = {};
+    ALL_KEYS.forEach(k => { if (state[c.codigo][k] === undefined) state[c.codigo][k] = false; });
+  });
+  document.getElementById('mesBadge').textContent = getMesLabel();
+}
+
+function saveState() {
+  localStorage.setItem(storeKey, JSON.stringify(state));
+}
+
+// ── MONTH CHECK — zera automaticamente se virou o mês ──
+function checkMonthRollover() {
+  const current = getMesKey();
+  if (current !== mesKey) {
+    mesKey = current;
+    storeKey = 'posit_dahianne_' + mesKey;
+    state = {};
+    loadState();
+    renderList();
+    updateProgress();
+  }
+}
+setInterval(checkMonthRollover, 60000);
+
+// ── TOGGLE ──
+function toggleItem(codigo, key) {
+  state[codigo][key] = !state[codigo][key];
+  saveState();
+  updateProgress();
+  refreshCard(codigo);
+  scheduleSyncClient(codigo);
+}
+
+// ── CARD OPEN/CLOSE ──
+function toggleCard(codigo) {
+  const card = document.getElementById('card_' + codigo);
+  card.classList.toggle('open');
+  card.querySelector('.chevron').textContent = card.classList.contains('open') ? '▲' : '▼';
+}
+
+// ── CARD STATUS ──
+function cardStatus(codigo) {
+  const s = state[codigo];
+  const done = ALL_KEYS.filter(k => s[k]).length;
+  return { done, total: ALL_KEYS.length };
+}
+
+// ── REFRESH CARD ──
+function refreshCard(codigo) {
+  const card = document.getElementById('card_' + codigo);
+  if (!card) return;
+  const {done, total} = cardStatus(codigo);
+  card.classList.toggle('all-done', done === total);
+  card.classList.toggle('partial', done > 0 && done < total);
+  const countEl = card.querySelector('.client-count');
+  if (countEl) countEl.textContent = done === total ? '✓' : (done > 0 ? done+'/'+total : '');
+  ALL_KEYS.forEach(k => {
+    const btn = card.querySelector('[data-key="'+k+'"]');
+    if (!btn) return;
+    btn.classList.toggle('checked', state[codigo][k]);
+    btn.querySelector('.item-cb').textContent = state[codigo][k] ? '✓' : '';
+  });
+}
+
+// ── PROGRESS ──
+function updateProgress() {
+  const done = CLIENTS.filter(c => ALL_KEYS.every(k => state[c.codigo][k])).length;
+  const pct = done / TOTAL * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = done + ' / ' + TOTAL;
+}
+
+// ── FILTER ──
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+// ── RENDER LIST ──
+function renderList() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  let clients = CLIENTS.filter(c => {
+    const match = !q || c.razao.toLowerCase().includes(q) || c.bairro.toLowerCase().includes(q) || c.cidade.toLowerCase().includes(q) || c.codigo.includes(q);
+    if (!match) return false;
+    const {done, total} = cardStatus(c.codigo);
+    if (filter === 'pendentes') return done < total;
+    if (filter === 'concluidos') return done === total;
+    return true;
+  });
+
+  const container = document.getElementById('clientList');
+  if (clients.length === 0) { container.innerHTML = '<div class="empty">Nenhum cliente encontrado</div>'; return; }
+
+  clients.sort((a,b) => a.razao.localeCompare(b.razao, 'pt-BR'));
+
+  let html = '';
+  clients.forEach(c => {
+    const {done, total} = cardStatus(c.codigo);
+    const allDone = done === total;
+    const partial = done > 0 && done < total;
+    const countTxt = allDone ? '✓' : (done > 0 ? done+'/'+total : '');
+    const cardClass = allDone ? 'all-done' : (partial ? 'partial' : '');
+
+    let panelHtml = '';
+    CATEGORIAS.forEach(cat => {
+      panelHtml += `<div class="cat-label">${cat.label}</div><div class="items-grid">`;
+      cat.keys.forEach((k, i) => {
+        const checked = state[c.codigo][k];
+        panelHtml += `<button class="item-btn ${checked?'checked':''}" data-key="${k}" onclick="toggleItem('${c.codigo}','${k}')"><span class="item-cb">${checked?'✓':''}</span>${cat.names[i]}</button>`;
+      });
+      panelHtml += `</div>`;
+    });
+
+    html += `
+      <div class="client-card ${cardClass}" id="card_${c.codigo}">
+        <div class="client-header" onclick="toggleCard('${c.codigo}')">
+          <div class="status-dot"></div>
+          <div class="client-info">
+            <div class="client-nome">${c.razao}</div>
+            <div class="client-sub">Cód. ${c.codigo} · ${c.bairro} · ${c.cidade}</div>
+          </div>
+          <span class="client-count">${countTxt}</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="items-panel">${panelHtml}</div>
+      </div>`;
+  });
+  container.innerHTML = html;
+}
+
+// ── SYNC ──
+function setSyncStatus(status, msg, pending) {
+  document.getElementById('syncDot').className = 'sync-dot ' + status;
+  document.getElementById('syncText').textContent = msg;
+  const badge = document.getElementById('pendingBadge');
+  if (pending > 0) { badge.textContent = pending + ' pendente(s)'; badge.classList.remove('hidden'); }
+  else badge.classList.add('hidden');
+}
+
+function scheduleSyncClient(codigo) {
+  pendingSync[codigo] = true;
+  setSyncStatus('syncing', 'Salvando...', Object.keys(pendingSync).length);
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(flushSync, 1500);
+}
+
+async function flushSync() {
+  const toSync = Object.keys(pendingSync);
+  if (!toSync.length) return;
+  pendingSync = {};
+  setSyncStatus('syncing', 'Enviando...', 0);
+  for (const codigo of toSync) {
+    const c = CLIENTS.find(x => x.codigo === codigo);
+    if (!c) continue;
+    const s = state[codigo];
+    const payload = {
+      timestamp: new Date().toLocaleString('pt-BR'),
+      mes: getMesLabel(),
+      vendedor: VENDEDOR,
+      codigo: c.codigo,
+      cliente: c.razao,
+      endereco: c.endereco,
+      bairro: c.bairro,
+      cidade: c.cidade,
+      guloseimas: s.guloseimas ? 'X' : '',
+      chocolates: s.chocolates ? 'X' : '',
+      biscoitos: s.biscoitos ? 'X' : '',
+      bonobon: s.bonobon ? 'X' : '',
+      block: s.block ? 'X' : '',
+      biscuit: s.biscuit ? 'X' : '',
+      butterToffees: s.butterToffees ? 'X' : '',
+      tortuguita: s.tortuguita ? 'X' : ''
+    };
+    try {
+      await fetch(SCRIPT_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+    } catch(e) {
+      pendingSync[codigo] = true;
+    }
+  }
+  const rem = Object.keys(pendingSync).length;
+  if (rem > 0) { setSyncStatus('error','Sem conexão — salvo localmente', rem); syncTimer = setTimeout(flushSync, 10000); }
+  else setSyncStatus('ok','Sincronizado ✓', 0);
+}
+
+// ── INIT ──
+loadState();
+renderList();
+updateProgress();
+setSyncStatus('ok','Pronto',0);
+</script>
+</body>
+</html>
